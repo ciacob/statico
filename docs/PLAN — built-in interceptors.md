@@ -36,7 +36,12 @@ general interest comes in too, provided generalizing it takes reasonable effort.
 - **A suspect, from reading only:** `runStepInterceptors` passes a later interceptor the original `args` once an
   earlier one has returned a string, so two interceptors on one step would not compose (the second sees the
   unaltered value, and its answer replaces the first's). Not seen to happen; one site has never had two on a step.
-  Built-ins next to a site's own interceptors make it reachable.
+  Built-ins next to a site's own interceptors make it reachable. **Confirmed and fixed 2026-12-02:** the test saw
+  `page+b` written where two output interceptors should give `page+a+b`.
+- **Interceptors are not told the output folder** (found 2026-12-02): `relativize-links` finds it by looking for an
+  `_out` segment in the written file's path, so since `--out` a build elsewhere leaves its links root-relative (the
+  default build is unaffected). The copy and output steps' args should carry it (`out-dir`); the built-in
+  `relativize-links` needs it anyway.
 
 ## Proposed
 

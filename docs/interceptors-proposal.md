@@ -104,6 +104,12 @@ Unless _explicitly specified_, the execution order of interceptors sharing the s
 
 The order within which interceptor names are listed under their `order[step name]` determines the order they will run in when that step is executed. Unlisted interceptors will run after all listed interceptors. The order of one unlisted interceptor with respect to another unlisted interceptor is filesystem scan order.
 
+### Several interceptors on one step
+They compose. Each receives the step's arguments with the value so far in the key it may replace (`source-path` for
+copy, `value` for resolve, `content` for output), the other arguments as the engine gave them, and `original`: a
+frozen copy of the arguments before any interceptor ran. One returning `true` leaves the value as it is; one
+returning `false` skips the step, whatever the others returned.
+
 The `config.json` shall withstand the following validation:
 - the file itself is optional;
 - if given, the file must have a `stepInterceptors` root with an `order` node and at least one child node — and at most three — of type Arrays, non-empty;

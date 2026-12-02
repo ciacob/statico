@@ -9,10 +9,12 @@
  *   - interceptor.json  — definition (name, trigger)
  *   - transformation.js — pure transform function
  *
- * Engine-injected argument keys per step type:
+ * Engine-injected argument keys per step type (the first is the value an
+ * interceptor may replace):
  *   copy    : { "source-path", "target-path" }
- *   resolve : { "template", "value" }
+ *   resolve : { "value", "template" }
  *   output  : { "content", "file-path" }
+ * plus "original": a frozen copy of the args the engine started with.
  */
 
 const fs   = require('fs');
@@ -39,6 +41,9 @@ const DEFINITION_FILE   = 'interceptor.json';
 const TRANSFORM_FILE    = 'transformation.js';
 const RESERVED_PREFIX   = 'statico';
 const VALID_STEP_TYPES  = ['copy', 'resolve', 'output'];
+
+// The arg each step type's interceptors may replace, and pass on to the next.
+const VALUE_KEYS = { copy: 'source-path', resolve: 'value', output: 'content' };
 const CONFIG_FILE       = 'config.json';
 
 // ---------------------------------------------------------------------------
@@ -337,8 +342,10 @@ function runTransform(transformFn, args, tools, interceptorName) {
 
 /**
  * Run all step interceptors of a given stepType against provided args.
- * Returns the final resolved value after all interceptors have run,
- * or null if any interceptor returns false (operation should be skipped).
+ * Interceptors compose: each gets the args with the value so far in the step's
+ * value key (VALUE_KEYS), the other args as given, and `original`, the args
+ * the engine started with (frozen). Returns the final value if any
+ * interceptor replaced it (null otherwise), or skip if any returned false.
  *
  * @param {Map}    registry
  * @param {string} stepType   "copy" | "resolve" | "output"
@@ -347,26 +354,26 @@ function runTransform(transformFn, args, tools, interceptorName) {
  * @returns {{ skip: boolean, value: * }}
  */
 function runStepInterceptors(registry, stepType, args, tools) {
-  let currentValue = args;
+  const valueKey = VALUE_KEYS[stepType];
+  const original = Object.freeze({ ...args });
+  let value = args[valueKey];
+  let replaced = false;
 
   for (const [name, { definition, transformFn }] of registry) {
     if (definition.stepType !== stepType) continue;
 
-    // Merge current value into args if it has been altered by a previous interceptor
-    const effectiveArgs = typeof currentValue === 'object' && currentValue !== null
-      ? currentValue
-      : args;
-
+    const effectiveArgs = { ...args, [valueKey]: value, original };
     const response = runTransform(transformFn, effectiveArgs, tools, name);
 
     if (response === false) return { skip: true, value: null };
     if (response === true)  continue;
 
-    // Interceptor returned an alternate value — carry it forward
-    currentValue = response;
+    // An alternate value: the next interceptor gets it in the value key
+    value = response;
+    replaced = true;
   }
 
-  return { skip: false, value: currentValue === args ? null : currentValue };
+  return { skip: false, value: replaced ? value : null };
 }
 
 // ---------------------------------------------------------------------------
