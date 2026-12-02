@@ -20,11 +20,21 @@ const { loadInterceptors }  = require('../engine/interceptors');
  * Run a full build for the given site root.
  *
  * @param {string}   siteRoot   Absolute path to the site folder
- * @param {object}   options    { logger?, clearOut? }
+ * @param {object}   options    { logger?, clearOut?, outDir? }
+ *                              outDir: the output folder (absolute, or relative
+ *                              to the current folder); <siteRoot>/_out by default.
+ *                              Refused if it is the site folder or holds it.
  */
 async function build(siteRoot, options = {}) {
   const log = options.logger || console.log;
   const abs = path.resolve(siteRoot);
+
+  const outDir = options.outDir ? path.resolve(options.outDir) : path.join(abs, '_out');
+  const fromOut = path.relative(outDir, abs);
+  const outside = fromOut === '..' || fromOut.startsWith('..' + path.sep) || path.isAbsolute(fromOut);
+  if (!outside) {
+    throw new Error(`The output folder holds the site, and would be cleared: ${outDir}`);
+  }
 
   log(`[statico] Building site at: ${abs}`);
 
@@ -52,18 +62,17 @@ async function build(siteRoot, options = {}) {
     const buildDef = loadBuildDef(abs);
     log(`[statico] Build definition loaded (${buildDef.buildSteps.length} step(s))`);
 
-    // 5. Optionally clear _out
-    const outDir = path.join(abs, '_out');
+    // 5. Optionally clear the output folder
     if (options.clearOut !== false) {
       if (fs.existsSync(outDir)) {
         await fsp.rm(outDir, { recursive: true, force: true });
-        log(`[statico] Cleared _out/`);
+        log(`[statico] Cleared ${outDir}`);
       }
       await fsp.mkdir(outDir, { recursive: true });
     }
 
     // 6. Run pipeline
-    await runPipeline(buildDef, ctx, registry, abs, { logger: log, interceptors });
+    await runPipeline(buildDef, ctx, registry, abs, { logger: log, interceptors, outDir });
 
     log(`[statico] Build complete → ${outDir}`);
 

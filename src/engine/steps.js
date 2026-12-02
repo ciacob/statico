@@ -10,7 +10,8 @@
  *   - ctx:       the live build context (may be mutated by resolve/loop steps)
  *   - registry:  the resolver function registry
  *   - siteRoot:  absolute path to the site folder
- *   - options:   runtime options (e.g. { dryRun: false, logger, interceptors })
+ *   - options:   runtime options (e.g. { dryRun: false, logger, interceptors, outDir })
+ *                outDir: absolute path of the output folder; <siteRoot>/_out by default
  *
  * Executors are async. They return nothing; side effects are:
  *   - Mutating ctx (resolve, loop)
@@ -203,10 +204,21 @@ async function executeResolve(step, ctx, registry, siteRoot, options) {
  * {
  *   type:     "output",
  *   source:   "pages.nocturne.html",   // dotted path into ctx
- *   target:   "pieces/nocturne.html",  // relative path under _out/
+ *   target:   "pieces/nocturne.html",  // relative path under the output folder
  *   override: true                     // default true; false = log only
  * }
  */
+/**
+ * The output folder: options.outDir when given, else <siteRoot>/_out.
+ *
+ * @param {string} siteRoot
+ * @param {object} options
+ * @returns {string}
+ */
+function outDirOf(siteRoot, options) {
+  return options.outDir || path.join(siteRoot, '_out');
+}
+
 async function executeOutput(step, ctx, registry, siteRoot, options) {
   const log = options.logger || (() => {});
 
@@ -224,16 +236,16 @@ async function executeOutput(step, ctx, registry, siteRoot, options) {
     throw new StepError('output', `ctx path not found: "${source}"`);
   }
 
-  const outDir  = path.join(siteRoot, '_out');
+  const outDir  = outDirOf(siteRoot, options);
   const outPath = path.join(outDir, target);
 
-  // Safety check: never write outside _out
+  // Safety check: never write outside the output folder
   if (!outPath.startsWith(outDir + path.sep) && outPath !== outDir) {
-    throw new StepError('output', `Target path escapes _out/: "${target}"`);
+    throw new StepError('output', `Target path escapes the output folder: "${target}"`);
   }
 
   if (!override) {
-    log(`  output (dry): ctx.${source} → _out/${target}`);
+    log(`  output (dry): ctx.${source} → ${target}`);
     return;
   }
 
@@ -244,7 +256,7 @@ async function executeOutput(step, ctx, registry, siteRoot, options) {
   }, options);
 
   if (skip) {
-    log(`  output (intercepted/skipped): _out/${target}`);
+    log(`  output (intercepted/skipped): ${target}`);
     return;
   }
 
@@ -252,7 +264,7 @@ async function executeOutput(step, ctx, registry, siteRoot, options) {
 
   await fsp.mkdir(path.dirname(outPath), { recursive: true });
   await fsp.writeFile(outPath, finalContent, 'utf8');
-  log(`  output: ctx.${source} → _out/${target}`);
+  log(`  output: ctx.${source} → ${target}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -260,13 +272,13 @@ async function executeOutput(step, ctx, registry, siteRoot, options) {
 // ---------------------------------------------------------------------------
 
 /**
- * Copy a file or directory from within the site folder to _out/.
+ * Copy a file or directory from within the site folder to the output folder.
  *
  * Step shape:
  * {
  *   type:     "copy",
  *   source:   "assets/images/cover.jpg",  // relative to site root
- *   target:   "assets/images/cover.jpg",  // relative to _out/
+ *   target:   "assets/images/cover.jpg",  // relative to the output folder
  *   override: true
  * }
  */
@@ -283,20 +295,20 @@ async function executeCopy(step, ctx, registry, siteRoot, options) {
   if (!target) throw new StepError('copy', '"target" is required');
 
   const srcPath = path.resolve(siteRoot, source);
-  const outDir  = path.join(siteRoot, '_out');
+  const outDir  = outDirOf(siteRoot, options);
   const dstPath = path.resolve(outDir, target);
 
   // Safety: source must stay inside site root
   if (!srcPath.startsWith(siteRoot + path.sep) && srcPath !== siteRoot) {
     throw new StepError('copy', `Source path escapes site root: "${source}"`);
   }
-  // Safety: destination must stay inside _out
+  // Safety: destination must stay inside the output folder
   if (!dstPath.startsWith(outDir + path.sep) && dstPath !== outDir) {
-    throw new StepError('copy', `Target path escapes _out/: "${target}"`);
+    throw new StepError('copy', `Target path escapes the output folder: "${target}"`);
   }
 
   if (!override) {
-    log(`  copy (dry): ${source} → _out/${target}`);
+    log(`  copy (dry): ${source} → ${target}`);
     return;
   }
 

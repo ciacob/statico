@@ -5,9 +5,27 @@ const path = require('path');
 const { build } = require('../src/cli/build');
 const { createLogger } = require('../src/engine/logger');
 
-const siteRoot   = process.argv[2] || '.';
-const useLog     = process.argv.includes('--log');
-const abs        = path.resolve(siteRoot);
+// Usage: statico-build [<site-folder>] [--out <dir>] [--log]
+const args = process.argv.slice(2);
+let siteRoot = '.';
+let outDir   = null;
+let useLog   = false;
+for (let i = 0; i < args.length; i++) {
+  const arg = args[i];
+  if (arg === '--log') {
+    useLog = true;
+  } else if (arg === '--out' || arg.startsWith('--out=')) {
+    const value = arg === '--out' ? args[++i] : arg.slice('--out='.length);
+    if (!value || value.startsWith('--')) {
+      console.error('✗ --out needs a folder: statico-build [<site-folder>] [--out <dir>] [--log]');
+      process.exit(1);
+    }
+    outDir = value;   // build() resolves it against this folder
+  } else {
+    siteRoot = arg;
+  }
+}
+const abs = path.resolve(siteRoot);
 
 let logger     = console.log;
 let fileLogger = null;
@@ -17,7 +35,7 @@ if (useLog) {
   logger = fileLogger;
 }
 
-build(abs, { logger })
+build(abs, { logger, outDir })
   .then(async () => {
     if (fileLogger) {
       await fileLogger.close();

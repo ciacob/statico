@@ -17,7 +17,7 @@ A site built with Statico is a folder containing:
 - **`contents/`** — JSON data files, including `commons.json` which is always loaded
 - **`_resolvers/`** — Node.js modules that expose functions callable from templates and `build.json`
 - **`assets/`** — static files to be copied to output
-- **`_out/`** — where the built site lands (generated; do not edit by hand)
+- **`_out/`** — where the built site lands by default (generated; do not edit by hand; `--out` names another folder)
 - **`_logs/`** — optional build logs
 
 Statico reads `build.json`, executes its steps in order, and writes the result to `_out/`.
@@ -196,7 +196,9 @@ Checks that `build.json` is structurally sound, all referenced templates and ass
 node /path/to/statico/bin/build.js .
 ```
 
-Clears `_out/`, runs the pipeline, writes output files. Pass `--log` to also write a timestamped log to `_logs/`.
+Clears `_out/`, runs the pipeline, writes output files. Pass `--out <dir>` to build into another folder instead
+(relative to where you run it; refused if it is the site folder or holds it): `output` and `copy` targets are then
+relative to it, and bound to it. Pass `--log` to also write a timestamped log to `_logs/`.
 
 ---
 
