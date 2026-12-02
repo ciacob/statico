@@ -186,6 +186,7 @@ they are the reserved resolver namespace `statico`:
   an `.md` or `.html` file of the site, HTML, or Markdown text. Inline in a page: `{{fn:statico.markdown(texts/bio.md)}}`.
   A ctx value works when the call is the whole template (`{{fn:statico.markdown({{current.notes}})}}`): a `{{ }}`
   nested in an argument is only resolved there. Arguments are split on commas, so text with commas comes from ctx.
+- **`{{fn:statico.t(field, lang, fallback)}}`**: as `tools.i18n.t` below.
 - **`{{fn:statico.loadJsonDir(dir, sortBy, order, onError)}}`**: as `tools.json.loadDir` below, the last three
   optional (empty for none): a `loop` collection, `"collection": "{{fn:statico.loadJsonDir(contents/pieces, year, desc)}}"`.
 
@@ -196,6 +197,9 @@ In an interceptor's transform they come in `tools` (beside `log`), bound to the 
   site); `classify(value)`; and `auto(value)`, which makes a value HTML by what it is: inline HTML (any tag but
   `<br>`) as it is, a path to an `.html` file read in, a path to an `.md` file or anything else rendered as
   Markdown. External links open in a new tab; pass `{ externalLinksInNewTab: false }` to keep them in place.
+- **`tools.i18n`** (`src/builtins/i18n.js`): `t(field, lang, fallback = 'en')` reads a localised field
+  (`{ "en": "Fall", "ro": "Toamna" }`) in a language: the language asked, else the fallback, else its first value; a
+  plain string is its own value, nothing gives `''`, and an empty text in the language asked is its value.
 - **`tools.json`** (`src/builtins/json.js`): `loadDir(dir, options)` gives the `.json` files of one folder of the
   site (not its subfolders), parsed, as an array, in file-name order. `options.sortBy` sorts by a dotted field of
   the data (numbers as numbers, text lexicographically, those lacking the field last) or by a comparator function;
@@ -283,6 +287,7 @@ statico/
 │   │   └── validator.js # static analysis
 │   ├── builtins/
 │   │   ├── index.js     # tools and the statico namespace, bound to a site
+│   │   ├── i18n.js      # localised fields
 │   │   ├── json.js      # a folder of JSON files as an array
 │   │   ├── links.js     # root-relative links made relative
 │   │   └── markdown.js  # Markdown

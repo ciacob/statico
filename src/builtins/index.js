@@ -13,12 +13,13 @@
 const { createMarkdown } = require('./markdown');
 const links = require('./links');
 const { createJson } = require('./json');
+const i18n = require('./i18n');
 
 const NAMESPACE = 'statico';
 
 /** What interceptors and resolvers get in `tools`, besides `log` (which the loader reports to). */
 function toolsFor(siteRoot, log = () => {}) {
-  return { markdown: createMarkdown(siteRoot), links, json: createJson(siteRoot, log) };
+  return { markdown: createMarkdown(siteRoot), links, json: createJson(siteRoot, log), i18n };
 }
 
 /** The `statico` resolver namespace: template-callable, arguments as strings. */
@@ -28,6 +29,8 @@ function namespaceFor(siteRoot, log = () => {}) {
   return {
     /** A value made HTML by what it is: a path to an .md or .html file of the site, HTML, or Markdown text. */
     markdown: value => markdown.auto(value),
+    /** A localised field in a language: t(field, lang, fallback), the fallback English by default. */
+    t: i18n.t,
     /** A folder's .json files as an array: loadJsonDir(dir, sortBy, order, onError), the last three optional. */
     loadJsonDir: (dir, sortBy, order, onError) =>
       json.loadDir(dir, { sortBy: sortBy || undefined, order: order || undefined, onError: onError || undefined }),
