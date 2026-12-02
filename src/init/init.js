@@ -49,9 +49,14 @@ Each interceptor.json has the following structure:
 Interceptors hook into the named step type and fire automatically during the build.
 
 Engine-injected argument keys by step type:
-  copy    : { "source-path", "target-path" }
+  copy    : { "source-path", "target-path", "out-dir" }
   resolve : { "template", "value" }
-  output  : { "content", "file-path" }
+  output  : { "content", "file-path", "out-dir" }
+plus "original", the args before any interceptor changed them. Several
+interceptors on one step compose: each gets the value so far.
+
+\`tools\` holds log and statico's built-ins: tools.markdown, tools.links,
+tools.json, tools.i18n (README, "Built-ins").
 
 The transform function signature:
   function transform(args, output, tools) {
@@ -101,7 +106,13 @@ Each file must export a plain object whose keys are namespace names:
   };
 
 Functions are then callable as {{fn:utils.getLanguage()}} in templates or build.json.
-Namespaces must be unique across all resolver files.
+Namespaces must be unique across all resolver files; "statico" is reserved
+for statico's built-ins ({{fn:statico.markdown(texts/bio.md)}}, ...).
+
+A file may instead export a function of \`tools\` (statico's built-ins and
+log), as this folder's utils.js does:
+
+  module.exports = tools => ({ utils: { bio: () => tools.markdown.renderFile('texts/bio.md') } });
 `,
 
   'assets/_assets-info.md': `# Assets

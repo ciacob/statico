@@ -1,7 +1,8 @@
 # PLAN — built-in interceptors
 
 Agreed 2026-12-02 (maintainer, having read it in full): the direction, `marked`, `relativize-links`, the suspect
-first with `original` kept. Started as a stub the same day.
+first with `original` kept. Started as a stub the same day. **Done 2026-12-02:** every item but the localised build date (not
+taken); the music portfolio uses the built-ins.
 
 ## Intent
 
