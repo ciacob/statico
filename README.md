@@ -162,12 +162,25 @@ The object key (`utils`) becomes the namespace. Functions are then callable anyw
 
 Namespaces must be unique across all resolver files. Filenames are not used as namespaces — the exported key is authoritative, which means one file may export multiple namespaces if needed. The namespace `statico` is reserved for the built-ins (below); a resolver exporting it is refused.
 
+A resolver file may instead export a function of `tools` (the built-ins below, and `log`), which statico calls once
+and whose returned namespaces it registers:
+
+```js
+// _resolvers/texts.js
+module.exports = tools => ({
+  texts: {
+    bio: lang => tools.markdown.renderFile(`texts/bio-${lang}.md`),
+  }
+});
+```
+
 ---
 
 ## Built-ins
 
-statico ships capabilities a site can use; none runs unless the site calls it. In templates and `build.json` they
-are the reserved resolver namespace `statico`:
+statico ships capabilities a site can use; none runs unless the site calls it. They reach site code as `tools`: in
+an interceptor's transform, and in a resolver file that exports a function (above). In templates and `build.json`
+they are the reserved resolver namespace `statico`:
 
 - **`{{fn:statico.markdown(value)}}`**: the value made HTML by what it is, as `tools.markdown.auto` below: a path to
   an `.md` or `.html` file of the site, HTML, or Markdown text. Inline in a page: `{{fn:statico.markdown(texts/bio.md)}}`.

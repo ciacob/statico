@@ -31,10 +31,15 @@ class RegistryError extends Error {
 /**
  * Load all resolver modules from a directory into a registry object.
  *
+ * A file exports a plain object of namespaces, or a function that returns one,
+ * called with `tools` (statico's built-ins and the build's log: what
+ * interceptors get).
+ *
  * @param {string} resolversDir  Absolute path to the `_resolvers/` folder
+ * @param {object} [tools]       Handed to resolver files that export a function
  * @returns {object}             Flat registry: { namespace: { fnName: fn, ... }, ... }
  */
-function loadRegistry(resolversDir) {
+function loadRegistry(resolversDir, tools = {}) {
   if (!fs.existsSync(resolversDir)) {
     return {}; // No resolvers is valid — site may use only constants/placeholders
   }
@@ -57,9 +62,17 @@ function loadRegistry(resolversDir) {
       throw new RegistryError(`Failed to load resolver "${file}": ${e.message}`);
     }
 
+    if (typeof exported === 'function') {
+      try {
+        exported = exported(tools);
+      } catch (e) {
+        throw new RegistryError(`Resolver "${file}" threw while building its namespaces: ${e.message}`);
+      }
+    }
+
     if (!exported || typeof exported !== 'object' || Array.isArray(exported)) {
       throw new RegistryError(
-        `Resolver "${file}" must export a plain object of namespace objects.`
+        `Resolver "${file}" must export a plain object of namespace objects, or a function returning one.`
       );
     }
 

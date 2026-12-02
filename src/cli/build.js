@@ -48,7 +48,8 @@ async function build(siteRoot, options = {}) {
   try {
     // 1. Load resolver registry
     const resolversDir = path.join(abs, '_resolvers');
-    const registry = withBuiltins(loadRegistry(resolversDir), abs);
+    const builtins = toolsFor(abs);
+    const registry = withBuiltins(loadRegistry(resolversDir, { ...builtins, log }), abs);
     log(`[statico] Loaded ${Object.keys(registry).length} resolver namespace(s)`);
 
     // 2. Load interceptors
@@ -73,7 +74,7 @@ async function build(siteRoot, options = {}) {
     }
 
     // 6. Run pipeline
-    await runPipeline(buildDef, ctx, registry, abs, { logger: log, interceptors, outDir, builtins: toolsFor(abs) });
+    await runPipeline(buildDef, ctx, registry, abs, { logger: log, interceptors, outDir, builtins });
 
     log(`[statico] Build complete → ${outDir}`);
 
