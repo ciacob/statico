@@ -15,7 +15,7 @@ const { loadRegistry }  = require('../engine/registry');
 const { createCtx }     = require('../engine/context');
 const { loadBuildDef, runPipeline } = require('../engine/pipeline');
 const { loadInterceptors }  = require('../engine/interceptors');
-const { createMarkdown }    = require('../builtins/markdown');
+const { toolsFor, withBuiltins } = require('../builtins');
 
 /**
  * Run a full build for the given site root.
@@ -48,7 +48,7 @@ async function build(siteRoot, options = {}) {
   try {
     // 1. Load resolver registry
     const resolversDir = path.join(abs, '_resolvers');
-    const registry = loadRegistry(resolversDir);
+    const registry = withBuiltins(loadRegistry(resolversDir), abs);
     log(`[statico] Loaded ${Object.keys(registry).length} resolver namespace(s)`);
 
     // 2. Load interceptors
@@ -73,7 +73,7 @@ async function build(siteRoot, options = {}) {
     }
 
     // 6. Run pipeline
-    await runPipeline(buildDef, ctx, registry, abs, { logger: log, interceptors, outDir, builtins: { markdown: createMarkdown(abs) } });
+    await runPipeline(buildDef, ctx, registry, abs, { logger: log, interceptors, outDir, builtins: toolsFor(abs) });
 
     log(`[statico] Build complete → ${outDir}`);
 

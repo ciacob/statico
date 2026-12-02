@@ -19,6 +19,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { NAMESPACE: RESERVED_NAMESPACE } = require('../builtins');
 
 class RegistryError extends Error {
   constructor(message) {
@@ -63,6 +64,11 @@ function loadRegistry(resolversDir) {
     }
 
     for (const [namespace, impl] of Object.entries(exported)) {
+      if (namespace === RESERVED_NAMESPACE) {
+        throw new RegistryError(
+          `Resolver "${file}" exports namespace "${namespace}", which is reserved for statico's built-ins.`
+        );
+      }
       if (registry[namespace] !== undefined) {
         throw new RegistryError(
           `Namespace collision: "${namespace}" is exported by more than one resolver file.`

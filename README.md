@@ -160,14 +160,21 @@ module.exports = {
 
 The object key (`utils`) becomes the namespace. Functions are then callable anywhere as `{{fn:utils.outPath(...)}}`.
 
-Namespaces must be unique across all resolver files. Filenames are not used as namespaces — the exported key is authoritative, which means one file may export multiple namespaces if needed.
+Namespaces must be unique across all resolver files. Filenames are not used as namespaces — the exported key is authoritative, which means one file may export multiple namespaces if needed. The namespace `statico` is reserved for the built-ins (below); a resolver exporting it is refused.
 
 ---
 
 ## Built-ins
 
-statico ships capabilities a site can use; none runs unless the site calls it. In an interceptor's transform they
-come in `tools` (beside `log`), bound to the site's folder:
+statico ships capabilities a site can use; none runs unless the site calls it. In templates and `build.json` they
+are the reserved resolver namespace `statico`:
+
+- **`{{fn:statico.markdown(value)}}`**: the value made HTML by what it is, as `tools.markdown.auto` below: a path to
+  an `.md` or `.html` file of the site, HTML, or Markdown text. Inline in a page: `{{fn:statico.markdown(texts/bio.md)}}`.
+  A ctx value works when the call is the whole template (`{{fn:statico.markdown({{current.notes}})}}`): a `{{ }}`
+  nested in an argument is only resolved there. Arguments are split on commas, so text with commas comes from ctx.
+
+In an interceptor's transform they come in `tools` (beside `log`), bound to the site's folder:
 
 - **`tools.markdown`** (`src/builtins/markdown.js`, through [marked](https://marked.js.org), GitHub-flavoured):
   `render(text)`; `renderFile(path)`, a Markdown file of the site (relative or root-relative; refused outside the
@@ -242,7 +249,8 @@ statico/
 │   │   ├── interceptors.js # interceptor loader, validator, runner
 │   │   └── validator.js # static analysis
 │   ├── builtins/
-│   │   └── markdown.js  # tools.markdown
+│   │   ├── index.js     # tools and the statico namespace, bound to a site
+│   │   └── markdown.js  # Markdown
 │   ├── cli/
 │   │   └── build.js     # programmatic build entry point
 │   ├── init/
