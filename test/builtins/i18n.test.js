@@ -48,6 +48,12 @@ describe('reached', () => {
     assert.equal(toolsFor(os.tmpdir()).i18n.t({ en: 'a', ro: 'b' }, 'ro'), 'b');
   });
 
+  it('with the language switch scripts, as tools.i18n', () => {
+    const { i18n } = toolsFor(os.tmpdir());
+    assert.match(i18n.switchScript(['en']), /data-lang-switch/);
+    assert.match(i18n.arrivalScript(['en'], 'en'), /home\.html/);
+  });
+
   it('as statico.t', () => {
     assert.equal(namespaceFor(os.tmpdir()).t({ en: 'a', ro: 'b' }, 'xx'), 'a');
     assert.equal(namespaceFor(os.tmpdir()).t({ en: 'a', ro: 'b' }, 'xx', 'ro'), 'b');

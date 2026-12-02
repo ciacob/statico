@@ -141,6 +141,12 @@ const SAMPLE_UTILS_RESOLVER = `'use strict';
  * Export a "utils" namespace with helper functions available
  * throughout your templates and build.json as {{fn:utils.*}}.
  *
+ * Exported as a function of \`tools\`, statico's built-ins (README,
+ * "Built-ins"): tools.markdown, tools.json, tools.links, and tools.i18n,
+ * whose t() reads localised fields and whose switchScript() and
+ * arrivalScript() make a multilingual site's language switch, e.g.
+ * tools.i18n.switchScript(commons.site.languages) for a page's <script>.
+ *
  * File access note
  * ----------------
  * The build engine changes into the site root before running the pipeline,
@@ -149,41 +155,6 @@ const SAMPLE_UTILS_RESOLVER = `'use strict';
  */
 
 const fs = require('fs');
-
-/**
- * Read a cookie by name from document.cookie.
- * Returns null if not found or if not in a browser context.
- * This is intended to be embedded in a <script> tag in your HTML output.
- * It is provided here as a string so you can inject it via a resolve step.
- */
-function getCookieScript() {
-  return \`
-function getCookie(name) {
-  const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
-  return match ? decodeURIComponent(match[2]) : null;
-}
-\`.trim();
-}
-
-/**
- * Return a minimal JS snippet that reads the "lang" cookie and redirects
- * to the appropriate language path if needed.
- *
- * @param {string[]} languages    e.g. ["en", "ro"]
- * @param {string}   defaultLang  e.g. "en"
- */
-function getLanguageSwitcherScript(languages, defaultLang) {
-  return \`
-(function() {
-  var lang = getCookie('lang') || '\${defaultLang}';
-  var supported = \${JSON.stringify(languages)};
-  var seg = window.location.pathname.split('/').filter(Boolean)[0];
-  if (supported.indexOf(seg) === -1 && supported.indexOf(lang) !== -1) {
-    window.location.replace('/' + lang + window.location.pathname);
-  }
-})();
-\`.trim();
-}
 
 /**
  * Simple utility: join an array of path segments with '/'.
@@ -226,16 +197,14 @@ function preparePage(lang) {
   };
 }
 
-module.exports = {
+module.exports = tools => ({
   utils: {
-    getCookieScript,
-    getLanguageSwitcherScript,
     joinPath,
     buildDate,
     readJson,
     preparePage,
   },
-};
+});
 `;
 
 const SAMPLE_BUILD_JSON = {

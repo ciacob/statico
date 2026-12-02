@@ -200,6 +200,11 @@ In an interceptor's transform they come in `tools` (beside `log`), bound to the 
 - **`tools.i18n`** (`src/builtins/i18n.js`): `t(field, lang, fallback = 'en')` reads a localised field
   (`{ "en": "Fall", "ro": "Toamna" }`) in a language: the language asked, else the fallback, else its first value; a
   plain string is its own value, nothing gives `''`, and an empty text in the language asked is its value.
+  `switchScript(languages, options)` and `arrivalScript(languages, defaultLang, options)` make a multilingual site's
+  language switch, for `<script>` elements: on a page, a click on an element marked `data-lang-switch="ro"` stores
+  the language in a `lang` cookie and goes to the same page in it (the language being a segment of the path); on the
+  site's root page, a redirect to the home page of the stored language, else the browser's, else the default one
+  (`ro/home.html`, relative). Options: `cookie`, `days` (365), `attribute`, `home` (`home.html`).
 - **`tools.json`** (`src/builtins/json.js`): `loadDir(dir, options)` gives the `.json` files of one folder of the
   site (not its subfolders), parsed, as an array, in file-name order. `options.sortBy` sorts by a dotted field of
   the data (numbers as numbers, text lexicographically, those lacking the field last) or by a comparator function;
