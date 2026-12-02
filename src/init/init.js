@@ -148,6 +148,8 @@ const SAMPLE_UTILS_RESOLVER = `'use strict';
  * regardless of where you invoke statico-build from.
  */
 
+const fs = require('fs');
+
 /**
  * Read a cookie by name from document.cookie.
  * Returns null if not found or if not in a browser context.
