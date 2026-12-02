@@ -67,7 +67,13 @@ describe('classify', () => {
   });
 
   it('takes a lone <br> for Markdown, not HTML', () => {
-    assert.equal(classify('one<br>two<br/>three'), 'inline-md');
+    assert.equal(classify('one<br>two<br/>three<br />four'), 'inline-md');
+    assert.equal(classify('Some <strong>bold</strong><br> text'), 'inline-html');
+  });
+
+  it('takes a path with trailing spaces, and a Markdown link to a file for Markdown', () => {
+    assert.equal(classify('texts/bio.html  '), 'html-file');
+    assert.equal(classify('See [the notes](notes.md) here'), 'inline-md');
   });
 
   it('takes a path only when it is the whole value', () => {
@@ -97,6 +103,7 @@ describe('a site\'s markdown (createMarkdown)', () => {
 
   it('refuses a file outside the site, and a missing one', () => {
     assert.throws(() => md.renderFile('../outside.md'), /outside the site/);
+    assert.throws(() => md.renderFile('texts/../../outside.md'), /outside the site/);
     assert.throws(() => md.renderFile('texts/none.md'), /not found/);
   });
 
