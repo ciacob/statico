@@ -70,8 +70,20 @@ general interest comes in too, provided generalizing it takes reasonable effort.
    Its built output must not change (compared file by file).
 8. **Then `relativize-links`** as a second built-in (`tools.links.relativize(html, filePath, outDir)`), the
    portfolio's copy removed the same way (maintainer).
-9. **Then the portfolio's general resolvers** as `statico` functions (`t`, the language switch, the JSON folder
-   loader, the localised date), each judged for the effort when its turn comes; the scaffold's older copies go.
+9. **Then the portfolio's general resolvers**, estimated one by one (maintainer, 2026-12-02), in this order:
+   - **a. Resolvers get the built-ins:** the portfolio calls its helpers from its own resolver code (`t` 67 times),
+     where nothing of statico reaches. A resolver file may export a function, `module.exports = tools => ({ utils:
+     ... })`; statico calls it with the same `tools` interceptors get. Opt-in: a function export is refused today.
+   - **b. A JSON folder loader** (`loadPieces`, generalized): a file that does not parse fails the build, naming it;
+     skipping it with a warning (today's behaviour, and an empty list for a missing folder) is an option. Sorting
+     by a field of the data or by a function, either direction; by file name, lexicographic, by default. The
+     portfolio takes the default failure (maintainer).
+   - **c. `t(field, lang)`**, a localised field with its fallback.
+   - **d. The language switch:** the portfolio's (a click stores the language and goes to the same page in it) and
+     the scaffold's (on arrival, a redirect to the stored language) are two halves of one feature; merged, their
+     conventions options, the portfolio's script unchanged.
+   - Not taken: the localised build date (saves four lines, its output depends on the day; the portfolio keeps its
+     own).
 10. **Docs:** the README's interceptor and resolver sections, `docs/interceptors-proposal.md` (its header still says
    an interceptor's definition holds a "trigger"), the scaffold's info files.
 
