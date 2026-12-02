@@ -57,7 +57,8 @@ class StepError extends Error {
 function applyInterceptors(stepType, args, options) {
   const interceptors = options.interceptors;
   if (!interceptors || interceptors.size === 0) return { skip: false, value: null };
-  const tools = { log: options.logger || (() => {}) };
+  // What a transform can use besides its args: the log and statico's built-ins (src/builtins/)
+  const tools = { ...options.builtins, log: options.logger || (() => {}) };
   return runStepInterceptors(interceptors, stepType, args, tools);
 }
 

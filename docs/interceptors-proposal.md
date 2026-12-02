@@ -60,9 +60,10 @@ At its core, the `transformation.js` of any interceptor must have a pure functio
  *               `true` (permit operation), `false` (deny operation),
  *               or to a value the original is to be substituted with.
  * 
- * @param tools Injected recipient with utility methods. Currently it only
- *              provides access to the onboard logging utility. Others may
- *              be added in the future.
+ * @param tools Injected recipient with utility methods: `log` (the build's
+ *              logger) and statico's built-ins, which do nothing unless
+ *              called: `markdown` (render, renderFile, classify, auto; see
+ *              the README's "Built-ins").
  */
 function transform (args, output, tools) {
 }

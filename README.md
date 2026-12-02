@@ -164,6 +164,26 @@ Namespaces must be unique across all resolver files. Filenames are not used as n
 
 ---
 
+## Built-ins
+
+statico ships capabilities a site can use; none runs unless the site calls it. In an interceptor's transform they
+come in `tools` (beside `log`), bound to the site's folder:
+
+- **`tools.markdown`** (`src/builtins/markdown.js`, through [marked](https://marked.js.org), GitHub-flavoured):
+  `render(text)`; `renderFile(path)`, a Markdown file of the site (relative or root-relative; refused outside the
+  site); `classify(value)`; and `auto(value)`, which makes a value HTML by what it is: inline HTML (any tag but
+  `<br>`) as it is, a path to an `.html` file read in, a path to an `.md` file or anything else rendered as
+  Markdown. External links open in a new tab; pass `{ externalLinksInNewTab: false }` to keep them in place.
+
+```javascript
+// _interceptors/notes/transformation.js: render a page's notes, whatever form they were written in
+exports.transform = (args, output, tools) => {
+  output.response = { ...args.value, notes: tools.markdown.auto(args.value.notes) };
+};
+```
+
+Interceptors themselves, and how several on one step compose: [docs/interceptors-proposal.md](docs/interceptors-proposal.md).
+
 ## Getting started
 
 **1. Clone the repository**
@@ -171,6 +191,7 @@ Namespaces must be unique across all resolver files. Filenames are not used as n
 ```bash
 git clone https://github.com/ciacob/statico.git
 cd statico
+npm install
 ```
 
 **2. Scaffold a new site**
@@ -218,24 +239,29 @@ statico/
 │   │   ├── pipeline.js  # build.json orchestration
 │   │   ├── steps.js     # step executors
 │   │   ├── logger.js    # file logger
+│   │   ├── interceptors.js # interceptor loader, validator, runner
 │   │   └── validator.js # static analysis
+│   ├── builtins/
+│   │   └── markdown.js  # tools.markdown
 │   ├── cli/
 │   │   └── build.js     # programmatic build entry point
 │   ├── init/
 │   │   └── init.js      # site scaffolder
 │   └── index.js         # public API
 └── test/
-    └── engine/          # unit and integration tests (Node built-in test runner)
+    ├── engine/          # unit and integration tests (Node built-in test runner)
+    ├── builtins/
+    └── init/
 ```
 
 ---
 
 ## Running tests
 
-Requires Node.js 20 or later. No dependencies to install.
+Requires Node.js 20 or later, and `npm install` once (statico's one dependency, `marked`).
 
 ```bash
-node --test test/engine/*.test.js
+npm test
 ```
 
 ---

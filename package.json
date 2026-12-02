@@ -16,6 +16,13 @@
   "engines": {
     "node": ">=20.0.0"
   },
-  "keywords": ["static-site", "generator", "build-tool"],
-  "license": "MIT"
+  "keywords": [
+    "static-site",
+    "generator",
+    "build-tool"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "marked": "18.0.4"
+  }
 }

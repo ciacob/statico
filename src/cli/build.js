@@ -15,6 +15,7 @@ const { loadRegistry }  = require('../engine/registry');
 const { createCtx }     = require('../engine/context');
 const { loadBuildDef, runPipeline } = require('../engine/pipeline');
 const { loadInterceptors }  = require('../engine/interceptors');
+const { createMarkdown }    = require('../builtins/markdown');
 
 /**
  * Run a full build for the given site root.
@@ -72,7 +73,7 @@ async function build(siteRoot, options = {}) {
     }
 
     // 6. Run pipeline
-    await runPipeline(buildDef, ctx, registry, abs, { logger: log, interceptors, outDir });
+    await runPipeline(buildDef, ctx, registry, abs, { logger: log, interceptors, outDir, builtins: { markdown: createMarkdown(abs) } });
 
     log(`[statico] Build complete → ${outDir}`);
 
