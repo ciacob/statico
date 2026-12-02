@@ -11,9 +11,9 @@
  *
  * Engine-injected argument keys per step type (the first is the value an
  * interceptor may replace):
- *   copy    : { "source-path", "target-path" }
+ *   copy    : { "source-path", "target-path", "out-dir" }
  *   resolve : { "value", "template" }
- *   output  : { "content", "file-path" }
+ *   output  : { "content", "file-path", "out-dir" }
  * plus "original": a frozen copy of the args the engine started with.
  */
 

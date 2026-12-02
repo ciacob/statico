@@ -104,6 +104,7 @@ async function copySingleFileWithInterceptors(srcPath, dstPath, options, log) {
   const { skip, value } = applyInterceptors('copy', {
     'source-path': srcPath,
     'target-path': dstPath,
+    'out-dir':     options.outDir,
   }, options);
 
   if (skip) {
@@ -254,6 +255,7 @@ async function executeOutput(step, ctx, registry, siteRoot, options) {
   const { skip, value } = applyInterceptors('output', {
     'content':   String(content),
     'file-path': outPath,
+    'out-dir':   outDir,
   }, options);
 
   if (skip) {
@@ -319,10 +321,11 @@ async function executeCopy(step, ctx, registry, siteRoot, options) {
 
   // For directory copies, iterate files individually so interceptors can act per-file
   const stat = fs.statSync(srcPath);
+  const copyOptions = { ...options, outDir };   // the folder copy interceptors get as out-dir
   if (stat.isDirectory()) {
-    await copyDirWithInterceptors(srcPath, dstPath, options, log);
+    await copyDirWithInterceptors(srcPath, dstPath, copyOptions, log);
   } else {
-    await copySingleFileWithInterceptors(srcPath, dstPath, options, log);
+    await copySingleFileWithInterceptors(srcPath, dstPath, copyOptions, log);
   }
 }
 

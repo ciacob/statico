@@ -23,7 +23,7 @@ The `interceptor.json` has the following minimal structure:
 There are three available step interceptors handlers, one for each supported step type except `loop`. The engine scans and validates the `_interceptors` folder before attempting to build the site. Failure to validate the interceptor definitions aborts the build. Interceptors validation is also part of the `validate` built-in script. Discovered step interceptor definitions are handled by the engine as described below.
 
 ### 1. _Copy_ Interceptors
-Their `transformation.js` is executed against each file that is about to be copied over. Full source and target file paths are received as arguments. 
+Their `transformation.js` is executed against each file that is about to be copied over. Full source and target file paths are received as arguments (`source-path`, `target-path`), and the output folder (`out-dir`). 
 The code is expected to either:
 - output `true` — the file will be copied over as expected;
 - output `false` — the file will be skipped;
@@ -38,7 +38,7 @@ The code is expected to either:
 
 
 ### 3. _Output_ Interceptors
-Their `transformation.js` is executed against file content that is about to be written to disk. File content and file path are received as arguments.
+Their `transformation.js` is executed against file content that is about to be written to disk. File content and file path are received as arguments (`content`, `file-path`), and the output folder (`out-dir`).
 The code is expected to either:
 - output `true`: the file write will proceed as expected;
 - output `false`: the file write will be aborted;
@@ -62,8 +62,9 @@ At its core, the `transformation.js` of any interceptor must have a pure functio
  * 
  * @param tools Injected recipient with utility methods: `log` (the build's
  *              logger) and statico's built-ins, which do nothing unless
- *              called: `markdown` (render, renderFile, classify, auto; see
- *              the README's "Built-ins").
+ *              called: `markdown` (render, renderFile, classify, auto) and
+ *              `links` (isRootRelative, relativize); see the README's
+ *              "Built-ins".
  */
 function transform (args, output, tools) {
 }

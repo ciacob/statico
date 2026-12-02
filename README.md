@@ -181,6 +181,19 @@ In an interceptor's transform they come in `tools` (beside `log`), bound to the 
   site); `classify(value)`; and `auto(value)`, which makes a value HTML by what it is: inline HTML (any tag but
   `<br>`) as it is, a path to an `.html` file read in, a path to an `.md` file or anything else rendered as
   Markdown. External links open in a new tab; pass `{ externalLinksInNewTab: false }` to keep them in place.
+- **`tools.links`** (`src/builtins/links.js`): `relativize(html, filePath, outDir)` rewrites a page's root-relative
+  `href`, `src` and `action` values (`/assets/site.css`) relative to the page (`../assets/site.css`), so the site
+  works from any folder or host path; it returns `{ html, count }`. Copy and output interceptors get the output
+  folder as `args['out-dir']`:
+
+```javascript
+// _interceptors/relativize-links/transformation.js (stepType "output")
+exports.transform = (args, output, tools) => {
+  if (args['file-path'].endsWith('.html')) {
+    output.response = tools.links.relativize(args.content, args['file-path'], args['out-dir']).html;
+  }
+};
+```
 
 ```javascript
 // _interceptors/notes/transformation.js: render a page's notes, whatever form they were written in
@@ -250,6 +263,7 @@ statico/
 │   │   └── validator.js # static analysis
 │   ├── builtins/
 │   │   ├── index.js     # tools and the statico namespace, bound to a site
+│   │   ├── links.js     # root-relative links made relative
 │   │   └── markdown.js  # Markdown
 │   ├── cli/
 │   │   └── build.js     # programmatic build entry point

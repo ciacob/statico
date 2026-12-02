@@ -4,19 +4,20 @@
  * builtins/index.js — statico's built-ins, bound to a site's folder, in the
  * two places a site reaches them:
  *   - tools: what an interceptor's transform gets besides `log`
- *     (tools.markdown.auto(value), ...);
+ *     (tools.markdown.auto(value), tools.links.relativize(...));
  *   - the resolver namespace `statico`, reserved, for templates and
  *     build.json ({{fn:statico.markdown(texts/bio.md)}}).
  * Nothing runs unless a site calls it.
  */
 
 const { createMarkdown } = require('./markdown');
+const links = require('./links');
 
 const NAMESPACE = 'statico';
 
 /** What interceptors get in `tools`, besides `log`. */
 function toolsFor(siteRoot) {
-  return { markdown: createMarkdown(siteRoot) };
+  return { markdown: createMarkdown(siteRoot), links };
 }
 
 /** The `statico` resolver namespace: template-callable, arguments as strings. */
