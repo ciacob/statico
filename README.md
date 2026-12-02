@@ -186,6 +186,8 @@ they are the reserved resolver namespace `statico`:
   an `.md` or `.html` file of the site, HTML, or Markdown text. Inline in a page: `{{fn:statico.markdown(texts/bio.md)}}`.
   A ctx value works when the call is the whole template (`{{fn:statico.markdown({{current.notes}})}}`): a `{{ }}`
   nested in an argument is only resolved there. Arguments are split on commas, so text with commas comes from ctx.
+- **`{{fn:statico.loadJsonDir(dir, sortBy, order, onError)}}`**: as `tools.json.loadDir` below, the last three
+  optional (empty for none): a `loop` collection, `"collection": "{{fn:statico.loadJsonDir(contents/pieces, year, desc)}}"`.
 
 In an interceptor's transform they come in `tools` (beside `log`), bound to the site's folder:
 
@@ -194,6 +196,11 @@ In an interceptor's transform they come in `tools` (beside `log`), bound to the 
   site); `classify(value)`; and `auto(value)`, which makes a value HTML by what it is: inline HTML (any tag but
   `<br>`) as it is, a path to an `.html` file read in, a path to an `.md` file or anything else rendered as
   Markdown. External links open in a new tab; pass `{ externalLinksInNewTab: false }` to keep them in place.
+- **`tools.json`** (`src/builtins/json.js`): `loadDir(dir, options)` gives the `.json` files of one folder of the
+  site (not its subfolders), parsed, as an array, in file-name order. `options.sortBy` sorts by a dotted field of
+  the data (numbers as numbers, text lexicographically, those lacking the field last) or by a comparator function;
+  `options.order` is `"asc"` (default) or `"desc"`. A file that does not parse, or a missing folder, stops the build
+  naming it; `options.onError: "skip"` reports it to the log and leaves it out instead.
 - **`tools.links`** (`src/builtins/links.js`): `relativize(html, filePath, outDir)` rewrites a page's root-relative
   `href`, `src` and `action` values (`/assets/site.css`) relative to the page (`../assets/site.css`), so the site
   works from any folder or host path; it returns `{ html, count }`. Copy and output interceptors get the output
@@ -276,6 +283,7 @@ statico/
 │   │   └── validator.js # static analysis
 │   ├── builtins/
 │   │   ├── index.js     # tools and the statico namespace, bound to a site
+│   │   ├── json.js      # a folder of JSON files as an array
 │   │   ├── links.js     # root-relative links made relative
 │   │   └── markdown.js  # Markdown
 │   ├── cli/

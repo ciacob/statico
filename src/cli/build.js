@@ -48,8 +48,8 @@ async function build(siteRoot, options = {}) {
   try {
     // 1. Load resolver registry
     const resolversDir = path.join(abs, '_resolvers');
-    const builtins = toolsFor(abs);
-    const registry = withBuiltins(loadRegistry(resolversDir, { ...builtins, log }), abs);
+    const builtins = toolsFor(abs, log);
+    const registry = withBuiltins(loadRegistry(resolversDir, { ...builtins, log }), abs, log);
     log(`[statico] Loaded ${Object.keys(registry).length} resolver namespace(s)`);
 
     // 2. Load interceptors
